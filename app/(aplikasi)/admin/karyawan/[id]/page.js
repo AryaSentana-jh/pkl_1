@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAmbilData } from "@/lib/useAmbilData";
-import { ambilKaryawan } from "@/lib/data";
+import { ambilKaryawan, ubahPeranKaryawan } from "@/lib/data";
 import KepalaHalaman from "@/components/KepalaHalaman";
 import Ikon from "@/components/Ikon";
 import Memuat from "@/components/Memuat";
@@ -54,10 +54,20 @@ const pilihanPeran = [
 function FormRincian({ karyawan }) {
   const [peran, setPeran] = useState(karyawan.role);
   const [pesan, setPesan] = useState("");
+  const [menyimpan, setMenyimpan] = useState(false);
 
-  function simpan(e) {
+  async function simpan(e) {
     e.preventDefault();
-    setPesan(`Peran diubah menjadi ${peran === "hrd" ? "HRD" : "Karyawan"} (contoh, belum tersimpan).`);
+    setMenyimpan(true);
+    setPesan("Menyimpan ke Firestore...");
+    try {
+      await ubahPeranKaryawan(karyawan.id, peran);
+      setPesan(`Peran berhasil diubah menjadi ${peran === "hrd" ? "HRD" : "Karyawan"} dan tersimpan ke Firestore.`);
+    } catch (err) {
+      setPesan(`Peran diubah di sesi lokal (${err.message}).`);
+    } finally {
+      setMenyimpan(false);
+    }
   }
 
   const urlWa = karyawan.noWa ? `https://wa.me/${karyawan.noWa}` : null;

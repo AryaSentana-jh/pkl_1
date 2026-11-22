@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAmbilData } from "@/lib/useAmbilData";
-import { ambilSemuaPengajuan, kirimWaKeputusanCuti } from "@/lib/data";
+import { ambilSemuaPengajuan, kirimWaKeputusanCuti, putuskanCuti } from "@/lib/data";
 import { formatTanggal, lamaHari } from "@/lib/waktu";
 import KepalaHalaman from "@/components/KepalaHalaman";
 import Ikon from "@/components/Ikon";
@@ -33,9 +33,17 @@ export default function HalamanPersetujuanCuti() {
   const [catatan, setCatatan] = useState({});
   const [pesan, setPesan] = useState("");
 
-  function putuskan(c, statusBaru) {
+  async function putuskan(c, statusBaru) {
+    const catatanFinal = catatan[c.id] ?? c.catatanHrd ?? "";
     setKeputusan({ ...keputusan, [c.id]: statusBaru });
-    setPesan(`${c.id} milik ${c.nama} ${statusBaru} (contoh, belum tersimpan).`);
+    setPesan(`Menyimpan keputusan ${c.id}...`);
+
+    try {
+      await putuskanCuti({ id: c.id, status: statusBaru, catatanHrd: catatanFinal });
+      setPesan(`${c.id} milik ${c.nama} berhasil ${statusBaru} dan tersimpan ke Firestore.`);
+    } catch (err) {
+      setPesan(`${c.id} milik ${c.nama} ${statusBaru} (disimpan di sesi: ${err.message}).`);
+    }
 
     // Kirim notifikasi WhatsApp ke karyawan yang mengajukan
     kirimWaKeputusanCuti({
@@ -43,7 +51,7 @@ export default function HalamanPersetujuanCuti() {
       tanggalMulai: c.tanggalMulai,
       tanggalSelesai: c.tanggalSelesai,
       status: statusBaru,
-      catatanHrd: catatan[c.id] ?? c.catatanHrd,
+      catatanHrd: catatanFinal,
     });
   }
 

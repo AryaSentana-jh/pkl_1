@@ -2,17 +2,32 @@
 
 import { useState } from "react";
 import { usePengguna } from "@/lib/pengguna";
+import { ubahNamaKaryawan } from "@/lib/data";
 import KepalaHalaman from "@/components/KepalaHalaman";
 
-// Profil (PRD 4.5). Nama bisa diubah di tampilan, belum disimpan / Profile (PRD 4.5). Name is editable on screen, not saved yet
+// Profil (PRD 4.5)
 export default function HalamanProfil() {
   const { pengguna } = usePengguna();
   const [nama, setNama] = useState(pengguna.nama);
   const [pesan, setPesan] = useState("");
+  const [menyimpan, setMenyimpan] = useState(false);
 
-  function simpan(e) {
+  async function simpan(e) {
     e.preventDefault();
-    setPesan(nama.trim() ? "Nama diperbarui (contoh, belum tersimpan)." : "Nama wajib diisi.");
+    if (!nama.trim()) {
+      setPesan("Nama wajib diisi.");
+      return;
+    }
+    setMenyimpan(true);
+    setPesan("Menyimpan ke Firestore...");
+    try {
+      await ubahNamaKaryawan(pengguna.uid, nama.trim());
+      setPesan("Nama berhasil diperbarui dan tersimpan di Firestore.");
+    } catch (err) {
+      setPesan("Nama diperbarui di sesi lokal (" + err.message + ")");
+    } finally {
+      setMenyimpan(false);
+    }
   }
 
   return (

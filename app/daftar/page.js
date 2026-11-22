@@ -2,41 +2,52 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import KerangkaPublik from "@/components/KerangkaPublik";
+import { daftarDenganEmail, masukDenganGoogle } from "@/lib/pengguna";
 
-const PESAN_BELUM_DIPASANG = "Login belum dipasang. Dikerjakan di Sesi 6.";
-
-/**
- * Halaman Daftar (PRD 4.1). SENGAJA belum tersambung ke Firebase Auth.
- * Di Sesi 6 peserta mengganti isi fungsi kirim() dan masukGoogle().
- *
- * Sign-up page (PRD 4.1). DELIBERATELY not wired to Firebase Auth yet.
- * In Session 6 participants replace the bodies of kirim() and masukGoogle().
- */
+// Halaman Daftar (PRD 4.1)
 export default function HalamanDaftar() {
+  const router = useRouter();
   const [nama, setNama] = useState("");
   const [email, setEmail] = useState("");
   const [kataSandi, setKataSandi] = useState("");
   const [galat, setGalat] = useState({});
   const [pesan, setPesan] = useState("");
+  const [memproses, setMemproses] = useState(false);
 
-  function kirim(e) {
+  async function kirim(e) {
     e.preventDefault();
-    // Validasi tampilan saja / Display-only validation
     const g = {};
     if (!nama.trim()) g.nama = "Nama wajib diisi.";
     if (!email.trim()) g.email = "Email wajib diisi.";
     if (kataSandi.length < 6) g.kataSandi = "Kata sandi minimal 6 karakter.";
     setGalat(g);
-    if (Object.keys(g).length > 0) {
-      setPesan("");
-      return;
+    if (Object.keys(g).length > 0) return;
+
+    setMemproses(true);
+    setPesan("");
+    try {
+      const res = await daftarDenganEmail({ nama, email, kataSandi });
+      if (res?.pengguna) {
+        router.push("/beranda");
+      }
+    } catch (err) {
+      setPesan(err.message || "Gagal mendaftar akun.");
+    } finally {
+      setMemproses(false);
     }
-    setPesan(PESAN_BELUM_DIPASANG);
   }
 
-  function masukGoogle() {
-    setPesan(PESAN_BELUM_DIPASANG);
+  async function tanganiGoogle() {
+    setMemproses(true);
+    setPesan("");
+    try {
+      await masukDenganGoogle();
+    } catch (err) {
+      setPesan(err.message);
+      setMemproses(false);
+    }
   }
 
   return (
@@ -49,6 +60,7 @@ export default function HalamanDaftar() {
             autoComplete="name"
             value={nama}
             onChange={(e) => setNama(e.target.value)}
+            placeholder="Nama lengkap Anda"
             className="isian"
           />
           {galat.nama && <p className="galat">{galat.nama}</p>}
@@ -61,6 +73,7 @@ export default function HalamanDaftar() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="contoh@sedap.id"
             className="isian"
           />
           {galat.email && <p className="galat">{galat.email}</p>}
@@ -73,12 +86,13 @@ export default function HalamanDaftar() {
             autoComplete="new-password"
             value={kataSandi}
             onChange={(e) => setKataSandi(e.target.value)}
+            placeholder="Minimal 6 karakter"
             className="isian"
           />
           {galat.kataSandi && <p className="galat">{galat.kataSandi}</p>}
         </div>
-        <button type="submit" className="tombol-utama w-full py-3 text-lg">
-          Daftar
+        <button type="submit" disabled={memproses} className="tombol-utama w-full py-3 text-lg">
+          {memproses ? "Membuat Akun..." : "Daftar"}
         </button>
       </form>
 
@@ -88,13 +102,13 @@ export default function HalamanDaftar() {
         <span className="h-0.5 flex-1 bg-tinta/15" />
       </div>
 
-      <button type="button" onClick={masukGoogle} className="tombol-kedua w-full py-3">
+      <button type="button" onClick={tanganiGoogle} disabled={memproses} className="tombol-kedua w-full py-3">
         <span className="grid h-6 w-6 place-items-center rounded-full bg-kunyit text-sm font-bold text-tinta">G</span>
         Masuk dengan Google
       </button>
 
       {pesan && (
-        <p role="status" className="mt-5 rounded-xl border border-menunggu bg-menunggu/15 p-3 text-sm font-bold text-tinta">
+        <p role="status" className="mt-5 rounded-xl border border-ditolak/30 bg-ditolak/10 p-3 text-sm font-semibold text-ditolak">
           {pesan}
         </p>
       )}

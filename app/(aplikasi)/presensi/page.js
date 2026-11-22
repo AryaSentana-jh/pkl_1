@@ -4,29 +4,65 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { usePengguna } from "@/lib/pengguna";
 import { useAmbilData } from "@/lib/useAmbilData";
-import { ambilPresensi } from "@/lib/data";
-import { bulanIni, formatBulan, formatJam, formatTanggal, terlambat } from "@/lib/waktu";
+import { ambilPresensi, simpanPresensiMasuk, simpanPresensiPulang } from "@/lib/data";
+import { bulanIni, formatBulan, formatJam, formatTanggal, terlambat, tanggalHariIni } from "@/lib/waktu";
 import KepalaHalaman from "@/components/KepalaHalaman";
 import Ikon from "@/components/Ikon";
 import Memuat from "@/components/Memuat";
 import Kosong from "@/components/Kosong";
 import Gagal from "@/components/Gagal";
 
-// Presensi Saya (PRD 4.3) / My Attendance (PRD 4.3)
+// Presensi Saya (PRD 4.3)
 export default function HalamanPresensi() {
   const { pengguna } = usePengguna();
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Bulan disimpan di alamat (?bulan=2026-09) supaya tetap terpilih saat dimuat ulang / Month lives in the URL (?bulan=2026-09) so it survives a reload
+  // Bulan disimpan di alamat (?bulan=2026-09) supaya tetap terpilih saat dimuat ulang
   const dariAlamat = searchParams.get("bulan");
   const bulan = /^\d{4}-\d{2}$/.test(dariAlamat ?? "") ? dariAlamat : bulanIni();
 
   const { status, data, cobaLagi } = useAmbilData(() => ambilPresensi(pengguna.uid, bulan), [pengguna.uid, bulan]);
 
-  // Catat Masuk/Pulang hanya mengubah tampilan, belum menyimpan / Clock in/out only changes the screen, nothing is saved yet
-  const [jamMasuk, setJamMasuk] = useState(null);
-  const [jamPulang, setJamPulang] = useState(null);
+  const [catatMasukBaru, setCatatMasukBaru] = useState(null);
+  const [catatPulangBaru, setCatatPulangBaru] = useState(null);
+  const [pesanPresensi, setPesanPresensi] = useState("");
+  const [sedangSimpan, setSedangSimpan] = useState(false);
+
+  const hariIni = tanggalHariIni();
+  const presensiHariIni = Array.isArray(data) ? data.find((item) => item.tanggal === hariIni) : null;
+  const jamMasuk = catatMasukBaru ?? (presensiHariIni?.jamMasuk ? new Date(presensiHariIni.jamMasuk) : null);
+  const jamPulang = catatPulangBaru ?? (presensiHariIni?.jamPulang ? new Date(presensiHariIni.jamPulang) : null);
+
+  async function tanganiMasuk() {
+    setSedangSimpan(true);
+    const sekarang = new Date();
+    setCatatMasukBaru(sekarang);
+    try {
+      await simpanPresensiMasuk({ karyawanId: pengguna.uid, tanggal: hariIni, jamMasuk: sekarang });
+      setPesanPresensi("Presensi masuk berhasil dicatat ke Firestore.");
+      cobaLagi();
+    } catch (e) {
+      setPesanPresensi("Presensi masuk tersimpan di sesi lokal (" + e.message + ")");
+    } finally {
+      setSedangSimpan(false);
+    }
+  }
+
+  async function tanganiPulang() {
+    setSedangSimpan(true);
+    const sekarang = new Date();
+    setCatatPulangBaru(sekarang);
+    try {
+      await simpanPresensiPulang({ karyawanId: pengguna.uid, tanggal: hariIni, jamPulang: sekarang });
+      setPesanPresensi("Presensi pulang berhasil dicatat ke Firestore.");
+      cobaLagi();
+    } catch (e) {
+      setPesanPresensi("Presensi pulang tersimpan di sesi lokal (" + e.message + ")");
+    } finally {
+      setSedangSimpan(false);
+    }
+  }
 
   const jumlahTerlambat = data ? data.filter((p) => terlambat(p.jamMasuk)).length : 0;
 
@@ -44,19 +80,25 @@ export default function HalamanPresensi() {
           </p>
           {jamMasuk !== null && (
             <p className="mt-1 text-sm font-semibold text-redup">
-              {terlambat(jamMasuk) ? "Terlambat. " : "Tepat waktu. "}Contoh tampilan, belum tersimpan.
+              {terlambat(jamMasuk) ? "Terlambat. " : "Tepat waktu. "}
+              {pesanPresensi || "Tersimpan di sistem."}
             </p>
           )}
         </div>
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => setJamMasuk(new Date())} disabled={jamMasuk !== null} className="tombol-utama px-6 py-3 text-lg">
+          <button
+            type="button"
+            onClick={tanganiMasuk}
+            disabled={jamMasuk !== null || sedangSimpan}
+            className="tombol-utama px-6 py-3 text-lg"
+          >
             <Ikon nama="masuk" />
             Catat Masuk
           </button>
           <button
             type="button"
-            onClick={() => setJamPulang(new Date())}
-            disabled={jamMasuk === null || jamPulang !== null}
+            onClick={tanganiPulang}
+            disabled={jamMasuk === null || jamPulang !== null || sedangSimpan}
             className="tombol-kunyit px-6 py-3 text-lg"
           >
             <Ikon nama="keluar" />
