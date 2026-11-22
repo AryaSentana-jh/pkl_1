@@ -44,6 +44,7 @@ export default function MenuSamping() {
   const diAjukanCuti = aktif("/cuti/baru", true);
   const diKuotaCuti = aktif("/cuti/kuota");
   const diTukarCuti = aktif("/cuti/tukar");
+  const diKalenderCuti = aktif("/cuti/kalender");
 
   return (
     <nav className="flex gap-1 overflow-x-auto p-3 md:flex-col md:overflow-visible md:p-4">
@@ -62,6 +63,7 @@ export default function MenuSamping() {
           <TautanMenu href="/cuti/baru" label="Ajukan Cuti" ikon="tambah" aktif={diAjukanCuti} />
           <TautanMenu href="/cuti/kuota" label="Kuota Cuti" ikon="kuota" aktif={diKuotaCuti} />
           <TautanMenu href="/cuti/tukar" label="Tukar Cuti" ikon="tukar" aktif={diTukarCuti} />
+          <TautanMenu href="/cuti/kalender" label="Kalender Cuti Tim" ikon="kalender_tim" aktif={diKalenderCuti} />
         </div>
       </details>
 
