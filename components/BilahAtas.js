@@ -9,12 +9,13 @@ export default function BilahAtas() {
   const { pengguna } = usePengguna();
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 bg-sedap px-4 py-3 text-white md:px-6">
+    <header className="header-atas flex flex-wrap items-center justify-between gap-3 bg-sedap px-4 py-3 text-white md:px-6">
       <Link href="/beranda" className="flex items-center gap-2.5">
-        <span className="grid h-9 w-9 place-items-center rounded-lg border border-tinta/10 bg-kunyit text-lg font-bold text-tinta shadow-tipis">
+        {/* Logo badge "S" — teks selalu hijau tua (#0b3f3b) agar kontras di atas kuning */}
+        <span className="badge-logo grid h-9 w-9 place-items-center rounded-lg border border-white/20 bg-kunyit text-lg font-bold shadow-tipis" style={{color:"#0b3f3b"}}>
           S
         </span>
-        <span className="text-xl font-bold tracking-tight">Portal HRIS</span>
+        <span className="text-xl font-bold tracking-tight text-white">Portal HRIS</span>
       </Link>
 
       <div className="flex items-center gap-3 sm:gap-4">
@@ -46,8 +47,8 @@ export default function BilahAtas() {
                 {pengguna.role === "hrd" ? "HRD" : "Karyawan"}
               </div>
             </div>
-            {/* Inisial nama sebagai avatar */}
-            <span className="grid h-10 w-10 place-items-center rounded-full border border-tinta/10 bg-krem font-bold text-tinta shadow-tipis">
+            {/* Inisial nama sebagai avatar — kunyit dengan teks hijau tua, selalu kontras */}
+            <span className="avatar-inisial grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-kunyit font-bold shadow-tipis" style={{color:"#0b3f3b"}}>
               {pengguna.nama.charAt(0)}
             </span>
             <button

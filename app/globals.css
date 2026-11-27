@@ -2,7 +2,7 @@
 
 /*
  * Konfigurasi Tema & Warna: PRD Bab 5 & Mode Gelap (Dark Mode).
- * Variabel dinamis & kelas pelengkap memastikan kenyamanan mata tanpa silau.
+ * Variabel dinamis memastikan kenyamanan mata tanpa silau.
  */
 :root {
   --warna-latar: #f4f7f9;
@@ -10,33 +10,32 @@
   --warna-teks: #1f2937;
   --warna-redup: #5a6b78;
   --warna-krem: #fff6e0;
+  --warna-tinta: #0b3f3b;
   --bayangan-kartu: 0 1px 2px rgb(11 63 59 / 0.06), 0 8px 24px -12px rgb(11 63 59 / 0.18);
   --bayangan-tipis: 0 1px 2px rgb(11 63 59 / 0.08);
 }
 
+/*
+ * Mode Gelap: semua variabel warna berganti sekaligus.
+ * --warna-tinta diubah menjadi putih cerah agar teks "text-tinta" tetap terbaca di latar gelap.
+ */
 html.dark,
-:root[data-theme="dark"],
-.dark {
-  /* Nuansa gelap ramah mata (midnight slate) */
-  --warna-latar: #0b0f19;
-  --warna-panel: #131b2e;
-  --warna-teks: #f1f5f9;
-  --warna-redup: #94a3b8;
-  --warna-krem: #182238;
-  --bayangan-kartu: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
-  --bayangan-tipis: 0 1px 3px rgba(0, 0, 0, 0.35);
-
-  --color-latar: #0b0f19;
-  --color-panel: #131b2e;
-  --color-teks: #f1f5f9;
-  --color-redup: #94a3b8;
-  --color-krem: #182238;
+[data-theme="dark"] {
+  --warna-latar: #0d1117;
+  --warna-panel: #161b22;
+  --warna-teks: #e6edf3;
+  --warna-redup: #8b949e;
+  --warna-krem: #1c2535;
+  --warna-tinta: #e6edf3;        /* ← KUNCI: teks "tinta" jadi putih cerah di dark mode */
+  --bayangan-kartu: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+  --bayangan-tipis: 0 1px 3px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
 }
 
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
 
-  /* PRD 5.1 */
+  /* PRD 5.1 — semua warna dinamis lewat variabel CSS, bukan nilai tetap */
   --color-sedap: #0f766e;
   --color-latar: var(--warna-latar);
   --color-panel: var(--warna-panel);
@@ -48,26 +47,29 @@ html.dark,
   --color-disetujui: #15a66a;
   --color-ditolak: #e53935;
 
-  /* Aksen */
-  --color-tinta: #0b3f3b;
+  /* Aksen modul */
+  --color-tinta: var(--warna-tinta);   /* ← ikut berubah saat dark mode */
   --color-kunyit: #ffc93c;
   --color-terong: #7b2d63;
   --color-krem: var(--warna-krem);
 
-  /* Bayangan halus */
+  /* Bayangan */
   --shadow-kartu: var(--bayangan-kartu);
   --shadow-tipis: var(--bayangan-tipis);
 }
 
+/* ------------------------------------------------------------------ */
+/* Body & transisi global                                               */
+/* ------------------------------------------------------------------ */
 body {
   background-color: var(--warna-latar);
   color: var(--warna-teks);
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/*
- * Kelas bersama (Shared classes)
- */
+/* ------------------------------------------------------------------ */
+/* Kelas bersama                                                        */
+/* ------------------------------------------------------------------ */
 @utility tombol {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition;
   @apply focus-visible:ring-4 focus-visible:ring-sedap/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40;
@@ -76,7 +78,9 @@ body {
   @apply tombol bg-sedap text-white shadow-tipis hover:bg-[#0c625b];
 }
 @utility tombol-kunyit {
-  @apply tombol bg-kunyit text-tinta shadow-tipis hover:bg-[#f5bc22];
+  @apply tombol bg-kunyit shadow-tipis hover:bg-[#f5bc22];
+  /* teks pakai warna tinta asli (hijau tua) agar kontras di atas kuning */
+  color: #0b3f3b;
 }
 @utility tombol-kedua {
   @apply tombol border border-tinta/15 bg-panel text-tinta shadow-tipis hover:bg-latar;
@@ -107,161 +111,217 @@ body {
   }
 }
 
-/*
- * =========================================================================
- * Penyesuaian Komprehensif Mode Gelap (Dark Mode Overrides)
- * Menjamin semua komponen, kartu, teks, input, dan menu berubah seketika
- * =========================================================================
- */
-html.dark,
-[data-theme="dark"] {
-  color-scheme: dark;
+/* ================================================================== */
+/* DARK MODE — override spesifik untuk elemen yang tidak ikut variabel */
+/* ================================================================== */
+
+/* Logo "S" (badge kunyit di BilahAtas): teks SELALU hijau tua agar kontras di atas kuning */
+html.dark .badge-logo,
+[data-theme="dark"] .badge-logo {
+  color: #0b3f3b !important;
 }
 
-html.dark body,
-[data-theme="dark"] body {
-  background-color: #0b0f19 !important;
-  color: #f1f5f9 !important;
+/* Avatar/inisial pengguna di header */
+html.dark .avatar-inisial,
+[data-theme="dark"] .avatar-inisial {
+  background-color: #ffc93c !important;
+  color: #0b3f3b !important;
 }
 
-/* Latar belakang halaman dan panel */
-html.dark .bg-latar,
-[data-theme="dark"] .bg-latar {
-  background-color: #0b0f19 !important;
+/* BilahAtas header: tetap bg-sedap, teks putih — tidak berubah di dark */
+html.dark header.header-atas,
+[data-theme="dark"] header.header-atas {
+  background-color: #0a5951 !important;
+}
+
+/* Sidebar bilah samping: lebih gelap sedikit dari panel */
+html.dark aside.bg-tinta,
+[data-theme="dark"] aside.bg-tinta {
+  background-color: #0a0e18 !important;
+  border-right: 1px solid rgba(255,255,255,0.08) !important;
+}
+
+/* Menu aktif di sidebar: kuning kunyit dengan teks hijau tua (kontras tinggi) */
+html.dark .menu-aktif,
+[data-theme="dark"] .menu-aktif {
+  background-color: #ffc93c !important;
+  color: #0b3f3b !important;
+}
+
+/* ---- Kartu & Panel ---- */
+html.dark .kartu,
+[data-theme="dark"] .kartu {
+  background-color: #161b22 !important;
+  border-color: rgba(255,255,255,0.1) !important;
 }
 
 html.dark .bg-panel,
 [data-theme="dark"] .bg-panel {
-  background-color: #131b2e !important;
+  background-color: #161b22 !important;
+}
+
+html.dark .bg-latar,
+[data-theme="dark"] .bg-latar {
+  background-color: #0d1117 !important;
 }
 
 html.dark .bg-krem,
-[data-theme="dark"] .bg-krem,
 html.dark [class*="bg-krem"],
+[data-theme="dark"] .bg-krem,
 [data-theme="dark"] [class*="bg-krem"] {
-  background-color: #182238 !important;
+  background-color: #1c2535 !important;
 }
 
-/* Kartu & Container */
-html.dark .kartu,
-[data-theme="dark"] .kartu {
-  background-color: #131b2e !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+/* ---- Teks ---- */
+/* Teks yang hardcode pakai text-gray-* atau text-slate-* juga ikut */
+html.dark p,
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark span:not([class*="bg-"]),
+html.dark div:not([class*="bg-"]),
+[data-theme="dark"] p,
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4 {
+  /* Biarkan inherit dari body, jangan paksa — ini memastikan warna mengalir */
+  color: inherit;
 }
 
-/* Tipografi & Warna Teks */
-html.dark .text-teks,
-[data-theme="dark"] .text-teks {
-  color: #f1f5f9 !important;
-}
-
+/* Teks redup / secondary */
 html.dark .text-redup,
 [data-theme="dark"] .text-redup {
-  color: #94a3b8 !important;
+  color: #8b949e !important;
 }
 
-html.dark .text-tinta,
-[data-theme="dark"] .text-tinta {
-  color: #f1f5f9 !important;
+/* Teks sedap (hijau) tetap hijau tapi lebih cerah di dark */
+html.dark .text-sedap,
+[data-theme="dark"] .text-sedap {
+  color: #3fb68e !important;
 }
 
-/* Pengecualian penting: teks di atas elemen kuning kunyit tetap gelap */
-html.dark .bg-kunyit .text-tinta,
-html.dark .bg-kunyit.text-tinta,
-html.dark [class*="bg-kunyit"] .text-tinta,
-html.dark [class*="bg-kunyit"].text-tinta,
-[data-theme="dark"] .bg-kunyit .text-tinta,
-[data-theme="dark"] [class*="bg-kunyit"] .text-tinta,
+/* ---- Border ---- */
+html.dark [class*="border-tinta"],
+[data-theme="dark"] [class*="border-tinta"] {
+  border-color: rgba(255,255,255,0.12) !important;
+}
+
+/* ---- Formulir / Input ---- */
+html.dark .isian,
+[data-theme="dark"] .isian {
+  background-color: #0d1117 !important;
+  color: #e6edf3 !important;
+  border-color: rgba(255,255,255,0.18) !important;
+}
+
+html.dark .isian::placeholder,
+[data-theme="dark"] .isian::placeholder {
+  color: #6e7681 !important;
+}
+
+html.dark .label,
+[data-theme="dark"] .label {
+  color: #cdd9e5 !important;
+}
+
+/* ---- Tombol Kedua ---- */
+html.dark .tombol-kedua,
+[data-theme="dark"] .tombol-kedua {
+  background-color: #21262d !important;
+  color: #e6edf3 !important;
+  border-color: rgba(255,255,255,0.15) !important;
+}
+
+html.dark .tombol-kedua:hover,
+[data-theme="dark"] .tombol-kedua:hover {
+  background-color: #2d333b !important;
+}
+
+/* Tombol kunyit: warna tinta tetap hijau tua (#0b3f3b) agar kontras */
 html.dark .tombol-kunyit,
 [data-theme="dark"] .tombol-kunyit {
   color: #0b3f3b !important;
 }
 
-/* Border lembut mode gelap */
-html.dark [class*="border-tinta/"],
-[data-theme="dark"] [class*="border-tinta/"] {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-html.dark [class*="bg-tinta/10"],
-html.dark [class*="bg-tinta/15"],
-html.dark [class*="bg-tinta/20"],
-[data-theme="dark"] [class*="bg-tinta/10"],
-[data-theme="dark"] [class*="bg-tinta/15"],
-[data-theme="dark"] [class*="bg-tinta/20"] {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-}
-
-/* Formulir & Input Mode Gelap */
-html.dark .label,
-[data-theme="dark"] .label {
-  color: #e2e8f0 !important;
-}
-
-html.dark .isian,
-[data-theme="dark"] .isian {
-  background-color: #131b2e !important;
-  color: #f1f5f9 !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-html.dark .isian::placeholder,
-[data-theme="dark"] .isian::placeholder {
-  color: #64748b !important;
-}
-
-/* Tombol Kedua / Pendamping */
-html.dark .tombol-kedua,
-[data-theme="dark"] .tombol-kedua {
-  background-color: #131b2e !important;
-  color: #f1f5f9 !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-html.dark .tombol-kedua:hover,
-[data-theme="dark"] .tombol-kedua:hover {
-  background-color: #1a253f !important;
-}
-
-/* Tabel Mode Gelap */
+/* ---- Tabel ---- */
 html.dark .tabel th,
 [data-theme="dark"] .tabel th {
-  background-color: #0d1424 !important;
-  color: #94a3b8 !important;
+  background-color: #0d1117 !important;
+  color: #8b949e !important;
 }
 
 html.dark .tabel td,
 [data-theme="dark"] .tabel td {
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #e6edf3 !important;
+  border-color: rgba(255,255,255,0.07) !important;
 }
 
-/* Sidebar bilah samping */
-html.dark aside.bg-tinta,
-[data-theme="dark"] aside.bg-tinta {
-  background-color: #070c16 !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+html.dark .tabel tr:hover td,
+[data-theme="dark"] .tabel tr:hover td {
+  background-color: rgba(255,255,255,0.03) !important;
 }
 
-/* Lencana status (badge) di mode gelap */
+/* ---- Badge Status ---- */
 html.dark .bg-amber-50,
 [data-theme="dark"] .bg-amber-50 {
-  background-color: rgba(245, 158, 11, 0.15) !important;
+  background-color: rgba(245,158,11,0.18) !important;
   color: #fde68a !important;
 }
 html.dark .bg-blue-50,
 [data-theme="dark"] .bg-blue-50 {
-  background-color: rgba(59, 130, 246, 0.15) !important;
+  background-color: rgba(59,130,246,0.18) !important;
   color: #93c5fd !important;
 }
 html.dark .bg-emerald-50,
 [data-theme="dark"] .bg-emerald-50 {
-  background-color: rgba(16, 185, 129, 0.15) !important;
+  background-color: rgba(16,185,129,0.18) !important;
   color: #a7f3d0 !important;
 }
 html.dark .bg-rose-50,
 html.dark .bg-red-50,
 [data-theme="dark"] .bg-rose-50,
 [data-theme="dark"] .bg-red-50 {
-  background-color: rgba(239, 68, 68, 0.15) !important;
+  background-color: rgba(239,68,68,0.18) !important;
   color: #fca5a5 !important;
+}
+
+/* Badge warna menunggu/disetujui/ditolak */
+html.dark [class*="bg-menunggu/"],
+[data-theme="dark"] [class*="bg-menunggu/"] {
+  background-color: rgba(245,158,11,0.18) !important;
+}
+html.dark [class*="bg-disetujui/"],
+[data-theme="dark"] [class*="bg-disetujui/"] {
+  background-color: rgba(21,166,106,0.18) !important;
+}
+html.dark [class*="bg-ditolak/"],
+[data-theme="dark"] [class*="bg-ditolak/"] {
+  background-color: rgba(229,57,53,0.18) !important;
+}
+
+/* ---- Halaman Login (KerangkaPublik) ---- */
+html.dark .bg-krem section,
+[data-theme="dark"] .bg-krem section {
+  background-color: #1c2535 !important;
+}
+
+/* bg-white yang dipakai di beberapa ikon pembungkus */
+html.dark .bg-white,
+[data-theme="dark"] .bg-white {
+  background-color: #21262d !important;
+  color: #e6edf3 !important;
+}
+
+/* Khusus: teks di atas bg-white yang berisi ikon (KerangkaPublik) */
+html.dark .text-sedap.bg-white,
+[data-theme="dark"] .text-sedap.bg-white,
+html.dark [class*="text-sedap"],
+[data-theme="dark"] [class*="text-sedap"] {
+  color: #3fb68e !important;
+}
+html.dark [class*="text-terong"],
+[data-theme="dark"] [class*="text-terong"] {
+  color: #c46aad !important;
 }
