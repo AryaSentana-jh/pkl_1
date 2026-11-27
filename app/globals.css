@@ -1,23 +1,39 @@
 @import "tailwindcss";
 
 /*
- * Warna dan font dari PRD Bab 5, ditambah warna aksen dapur Sedap.
- * Tailwind v4 membaca konfigurasinya di sini, jadi kelas seperti bg-sedap,
- * text-redup, atau bg-kunyit langsung bisa dipakai.
- *
- * Colors and font from PRD chapter 5, plus Sedap kitchen accent colors.
- * Tailwind v4 reads its config here, so classes like bg-sedap, text-redup,
- * or bg-kunyit work right away.
+ * Konfigurasi Tema & Warna: PRD Bab 5 & Dukungan Mode Gelap (Dark Mode).
+ * Variabel dinamis memastikan transisi lembut dan kenyamanan mata di malam hari.
  */
+:root {
+  --warna-latar: #f4f7f9;
+  --warna-panel: #ffffff;
+  --warna-teks: #1f2937;
+  --warna-redup: #5a6b78;
+  --warna-krem: #fff6e0;
+  --bayangan-kartu: 0 1px 2px rgb(11 63 59 / 0.06), 0 8px 24px -12px rgb(11 63 59 / 0.18);
+  --bayangan-tipis: 0 1px 2px rgb(11 63 59 / 0.08);
+}
+
+.dark {
+  /* Nuansa gelap yang ramah mata (midnight slate), kontras seimbang tanpa silau */
+  --warna-latar: #0b0f19;
+  --warna-panel: #131b2e;
+  --warna-teks: #f1f5f9;
+  --warna-redup: #94a3b8;
+  --warna-krem: #182238;
+  --bayangan-kartu: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+  --bayangan-tipis: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
 @theme {
   --font-sans: var(--font-inter), system-ui, sans-serif;
 
   /* PRD 5.1 */
   --color-sedap: #0f766e;
-  --color-latar: #f4f7f9;
-  --color-panel: #ffffff;
-  --color-teks: #1f2937;
-  --color-redup: #5a6b78;
+  --color-latar: var(--warna-latar);
+  --color-panel: var(--warna-panel);
+  --color-teks: var(--warna-teks);
+  --color-redup: var(--warna-redup);
 
   /* PRD 5.2 */
   --color-menunggu: #f59e0b;
@@ -25,33 +41,28 @@
   --color-ditolak: #e53935;
 
   /*
-   * Aksen: setiap modul punya warna sendiri supaya pengguna langsung tahu sedang di mana.
+   * Aksen: setiap modul punya warna sendiri.
    * tinta = garis dan menu, kunyit = penanda aktif dan modul cuti, terong = profil dan HRD.
-   *
-   * Accents: each module has its own color so users always know where they are.
-   * tinta = borders and menu, kunyit = active marker and leave module, terong = profile and HRD.
    */
   --color-tinta: #0b3f3b;
   --color-kunyit: #ffc93c;
   --color-terong: #7b2d63;
-  --color-krem: #fff6e0;
+  --color-krem: var(--warna-krem);
 
-  /* Bayangan halus untuk kartu dan tombol / Soft shadows for cards and buttons */
-  --shadow-kartu: 0 1px 2px rgb(11 63 59 / 0.06), 0 8px 24px -12px rgb(11 63 59 / 0.18);
-  --shadow-tipis: 0 1px 2px rgb(11 63 59 / 0.08);
+  /* Bayangan halus untuk kartu dan tombol */
+  --shadow-kartu: var(--bayangan-kartu);
+  --shadow-tipis: var(--bayangan-tipis);
 }
 
 body {
-  background: var(--color-latar);
-  color: var(--color-teks);
+  background: var(--warna-latar);
+  color: var(--warna-teks);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /*
  * Kelas bersama supaya halaman tidak mengulang deretan kelas yang sama.
  * @utility dipakai karena Tailwind v4 hanya bisa @apply utilitas, bukan kelas biasa.
- *
- * Shared classes so pages don't repeat the same class lists.
- * @utility is used because Tailwind v4 can only @apply utilities, not plain classes.
  */
 @utility tombol {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition;
@@ -90,4 +101,101 @@ body {
   .tabel td {
     @apply border-t border-tinta/5 px-4 py-3;
   }
+}
+
+/*
+ * Penyesuaian Khusus Mode Gelap (Dark Mode Optimizations)
+ * Mencegah silau, menjaga hierarki visual dan keterbacaan teks
+ */
+.dark body {
+  color-scheme: dark;
+}
+
+.dark .text-tinta {
+  color: #f1f5f9;
+}
+
+/* Teks di atas warna kuning kunyit selalu gelap kontras tinggi */
+.dark .bg-kunyit .text-tinta,
+.dark .bg-kunyit.text-tinta,
+.dark [class*="bg-kunyit"] .text-tinta,
+.dark [class*="bg-kunyit"].text-tinta,
+.dark .tombol-kunyit {
+  color: #0b3f3b !important;
+}
+
+/* Border lembut mode gelap */
+.dark [class*="border-tinta/"] {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.dark [class*="bg-tinta/10"],
+.dark [class*="bg-tinta/15"],
+.dark [class*="bg-tinta/20"] {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Formulir & Input Mode Gelap */
+.dark .label {
+  color: #e2e8f0;
+}
+
+.dark .isian {
+  background-color: #131b2e;
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.dark .isian::placeholder {
+  color: #64748b;
+}
+
+.dark .tombol-kedua {
+  background-color: #131b2e;
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.dark .tombol-kedua:hover {
+  background-color: #1a253f;
+}
+
+/* Tabel Mode Gelap */
+.dark .tabel th {
+  background-color: #0d1424;
+  color: #94a3b8;
+}
+
+.dark .tabel td {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Kartu & Container */
+.dark .kartu {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Sidebar bilah samping */
+.dark aside.bg-tinta {
+  background-color: #080d17;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Lencana status (badge) di mode gelap */
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #fde68a !important;
+}
+.dark .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.15);
+  color: #93c5fd !important;
+}
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #a7f3d0 !important;
+}
+.dark .bg-rose-50,
+.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #fca5a5 !important;
 }

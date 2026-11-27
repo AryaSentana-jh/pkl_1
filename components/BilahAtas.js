@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePengguna, gantiPengguna, keluar } from "@/lib/pengguna";
 import { users } from "@/lib/dataContoh";
+import TombolTema from "./TombolTema";
 
 export default function BilahAtas() {
   const { pengguna } = usePengguna();
@@ -16,7 +17,10 @@ export default function BilahAtas() {
         <span className="text-xl font-bold tracking-tight">Portal HRIS</span>
       </Link>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* Tombol Pengalih Mode Terang / Gelap */}
+        <TombolTema />
+
         {/* Fitur Beralih Akun (Simulasi Cepat untuk Pengujian) */}
         <div className="hidden sm:flex items-center gap-2 rounded-xl bg-white/10 px-2.5 py-1 text-xs text-white/90">
           <span className="font-medium text-kunyit">Ganti Akun:</span>

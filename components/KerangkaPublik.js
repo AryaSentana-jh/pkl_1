@@ -1,4 +1,5 @@
 import Ikon from "./Ikon";
+import TombolTema from "./TombolTema";
 
 // Fitur utama dari PRD Bab 1 / Main features from PRD chapter 1
 const fitur = [
@@ -46,7 +47,10 @@ export default function KerangkaPublik({ judul, children }) {
         <p className="text-sm font-semibold text-white/75">Presensi dan cuti karyawan Sedap</p>
       </section>
 
-      <section className="flex items-center justify-center bg-krem p-4 md:p-10">
+      <section className="relative flex items-center justify-center bg-krem p-4 md:p-10">
+        <div className="absolute top-4 right-4 z-10">
+          <TombolTema varian="terang" />
+        </div>
         <div className="kartu w-full max-w-md p-6 md:p-8">
           <p className="text-sm font-semibold tracking-wider text-sedap uppercase md:hidden">Portal HRIS Sedap</p>
           <h1 className="mb-6 text-4xl font-bold tracking-tight text-tinta">{judul}</h1>
