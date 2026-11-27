@@ -18,15 +18,19 @@ export default function RootLayout({ children }) {
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              try {
-                const tersimpan = localStorage.getItem('portal_hris_tema');
-                const sistemGelap = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (tersimpan === 'dark' || (!tersimpan && sistemGelap)) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (_) {}
+              (function() {
+                try {
+                  var tersimpan = localStorage.getItem('portal_hris_tema');
+                  var sistemGelap = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                  if (tersimpan === 'dark' || (!tersimpan && sistemGelap)) {
+                    document.documentElement.classList.add('dark');
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                  } else {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.setAttribute('data-theme', 'light');
+                  }
+                } catch (e) {}
+              })();
             `,
           }}
         />

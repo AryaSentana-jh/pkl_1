@@ -42,7 +42,7 @@ export default function LayoutAplikasi({ children }) {
   const bukanHrd = pengguna.role !== "hrd";
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-latar text-teks transition-colors duration-200">
       <BilahAtas />
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="bg-tinta md:w-64 md:shrink-0">

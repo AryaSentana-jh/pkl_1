@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Konfigurasi Tema & Warna: PRD Bab 5 & Dukungan Mode Gelap (Dark Mode).
- * Variabel dinamis memastikan transisi lembut dan kenyamanan mata di malam hari.
+ * Konfigurasi Tema & Warna: PRD Bab 5 & Mode Gelap (Dark Mode).
+ * Variabel dinamis & kelas pelengkap memastikan kenyamanan mata tanpa silau.
  */
 :root {
   --warna-latar: #f4f7f9;
@@ -14,8 +14,10 @@
   --bayangan-tipis: 0 1px 2px rgb(11 63 59 / 0.08);
 }
 
+html.dark,
+:root[data-theme="dark"],
 .dark {
-  /* Nuansa gelap yang ramah mata (midnight slate), kontras seimbang tanpa silau */
+  /* Nuansa gelap ramah mata (midnight slate) */
   --warna-latar: #0b0f19;
   --warna-panel: #131b2e;
   --warna-teks: #f1f5f9;
@@ -23,6 +25,12 @@
   --warna-krem: #182238;
   --bayangan-kartu: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
   --bayangan-tipis: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  --color-latar: #0b0f19;
+  --color-panel: #131b2e;
+  --color-teks: #f1f5f9;
+  --color-redup: #94a3b8;
+  --color-krem: #182238;
 }
 
 @theme {
@@ -40,29 +48,25 @@
   --color-disetujui: #15a66a;
   --color-ditolak: #e53935;
 
-  /*
-   * Aksen: setiap modul punya warna sendiri.
-   * tinta = garis dan menu, kunyit = penanda aktif dan modul cuti, terong = profil dan HRD.
-   */
+  /* Aksen */
   --color-tinta: #0b3f3b;
   --color-kunyit: #ffc93c;
   --color-terong: #7b2d63;
   --color-krem: var(--warna-krem);
 
-  /* Bayangan halus untuk kartu dan tombol */
+  /* Bayangan halus */
   --shadow-kartu: var(--bayangan-kartu);
   --shadow-tipis: var(--bayangan-tipis);
 }
 
 body {
-  background: var(--warna-latar);
+  background-color: var(--warna-latar);
   color: var(--warna-teks);
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /*
- * Kelas bersama supaya halaman tidak mengulang deretan kelas yang sama.
- * @utility dipakai karena Tailwind v4 hanya bisa @apply utilitas, bukan kelas biasa.
+ * Kelas bersama (Shared classes)
  */
 @utility tombol {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-semibold transition;
@@ -104,98 +108,160 @@ body {
 }
 
 /*
- * Penyesuaian Khusus Mode Gelap (Dark Mode Optimizations)
- * Mencegah silau, menjaga hierarki visual dan keterbacaan teks
+ * =========================================================================
+ * Penyesuaian Komprehensif Mode Gelap (Dark Mode Overrides)
+ * Menjamin semua komponen, kartu, teks, input, dan menu berubah seketika
+ * =========================================================================
  */
-.dark body {
+html.dark,
+[data-theme="dark"] {
   color-scheme: dark;
 }
 
-.dark .text-tinta {
-  color: #f1f5f9;
+html.dark body,
+[data-theme="dark"] body {
+  background-color: #0b0f19 !important;
+  color: #f1f5f9 !important;
 }
 
-/* Teks di atas warna kuning kunyit selalu gelap kontras tinggi */
-.dark .bg-kunyit .text-tinta,
-.dark .bg-kunyit.text-tinta,
-.dark [class*="bg-kunyit"] .text-tinta,
-.dark [class*="bg-kunyit"].text-tinta,
-.dark .tombol-kunyit {
+/* Latar belakang halaman dan panel */
+html.dark .bg-latar,
+[data-theme="dark"] .bg-latar {
+  background-color: #0b0f19 !important;
+}
+
+html.dark .bg-panel,
+[data-theme="dark"] .bg-panel {
+  background-color: #131b2e !important;
+}
+
+html.dark .bg-krem,
+[data-theme="dark"] .bg-krem,
+html.dark [class*="bg-krem"],
+[data-theme="dark"] [class*="bg-krem"] {
+  background-color: #182238 !important;
+}
+
+/* Kartu & Container */
+html.dark .kartu,
+[data-theme="dark"] .kartu {
+  background-color: #131b2e !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Tipografi & Warna Teks */
+html.dark .text-teks,
+[data-theme="dark"] .text-teks {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-redup,
+[data-theme="dark"] .text-redup {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-tinta,
+[data-theme="dark"] .text-tinta {
+  color: #f1f5f9 !important;
+}
+
+/* Pengecualian penting: teks di atas elemen kuning kunyit tetap gelap */
+html.dark .bg-kunyit .text-tinta,
+html.dark .bg-kunyit.text-tinta,
+html.dark [class*="bg-kunyit"] .text-tinta,
+html.dark [class*="bg-kunyit"].text-tinta,
+[data-theme="dark"] .bg-kunyit .text-tinta,
+[data-theme="dark"] [class*="bg-kunyit"] .text-tinta,
+html.dark .tombol-kunyit,
+[data-theme="dark"] .tombol-kunyit {
   color: #0b3f3b !important;
 }
 
 /* Border lembut mode gelap */
-.dark [class*="border-tinta/"] {
-  border-color: rgba(255, 255, 255, 0.12);
+html.dark [class*="border-tinta/"],
+[data-theme="dark"] [class*="border-tinta/"] {
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-.dark [class*="bg-tinta/10"],
-.dark [class*="bg-tinta/15"],
-.dark [class*="bg-tinta/20"] {
-  background-color: rgba(255, 255, 255, 0.08);
+html.dark [class*="bg-tinta/10"],
+html.dark [class*="bg-tinta/15"],
+html.dark [class*="bg-tinta/20"],
+[data-theme="dark"] [class*="bg-tinta/10"],
+[data-theme="dark"] [class*="bg-tinta/15"],
+[data-theme="dark"] [class*="bg-tinta/20"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 /* Formulir & Input Mode Gelap */
-.dark .label {
-  color: #e2e8f0;
+html.dark .label,
+[data-theme="dark"] .label {
+  color: #e2e8f0 !important;
 }
 
-.dark .isian {
-  background-color: #131b2e;
-  color: #f1f5f9;
-  border-color: rgba(255, 255, 255, 0.15);
+html.dark .isian,
+[data-theme="dark"] .isian {
+  background-color: #131b2e !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-.dark .isian::placeholder {
-  color: #64748b;
+html.dark .isian::placeholder,
+[data-theme="dark"] .isian::placeholder {
+  color: #64748b !important;
 }
 
-.dark .tombol-kedua {
-  background-color: #131b2e;
-  color: #f1f5f9;
-  border-color: rgba(255, 255, 255, 0.15);
+/* Tombol Kedua / Pendamping */
+html.dark .tombol-kedua,
+[data-theme="dark"] .tombol-kedua {
+  background-color: #131b2e !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-.dark .tombol-kedua:hover {
-  background-color: #1a253f;
+html.dark .tombol-kedua:hover,
+[data-theme="dark"] .tombol-kedua:hover {
+  background-color: #1a253f !important;
 }
 
 /* Tabel Mode Gelap */
-.dark .tabel th {
-  background-color: #0d1424;
-  color: #94a3b8;
+html.dark .tabel th,
+[data-theme="dark"] .tabel th {
+  background-color: #0d1424 !important;
+  color: #94a3b8 !important;
 }
 
-.dark .tabel td {
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* Kartu & Container */
-.dark .kartu {
-  border-color: rgba(255, 255, 255, 0.08);
+html.dark .tabel td,
+[data-theme="dark"] .tabel td {
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
 /* Sidebar bilah samping */
-.dark aside.bg-tinta {
-  background-color: #080d17;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+html.dark aside.bg-tinta,
+[data-theme="dark"] aside.bg-tinta {
+  background-color: #070c16 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 /* Lencana status (badge) di mode gelap */
-.dark .bg-amber-50 {
-  background-color: rgba(245, 158, 11, 0.15);
+html.dark .bg-amber-50,
+[data-theme="dark"] .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.15) !important;
   color: #fde68a !important;
 }
-.dark .bg-blue-50 {
-  background-color: rgba(59, 130, 246, 0.15);
+html.dark .bg-blue-50,
+[data-theme="dark"] .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.15) !important;
   color: #93c5fd !important;
 }
-.dark .bg-emerald-50 {
-  background-color: rgba(16, 185, 129, 0.15);
+html.dark .bg-emerald-50,
+[data-theme="dark"] .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
   color: #a7f3d0 !important;
 }
-.dark .bg-rose-50,
-.dark .bg-red-50 {
-  background-color: rgba(239, 68, 68, 0.15);
+html.dark .bg-rose-50,
+html.dark .bg-red-50,
+[data-theme="dark"] .bg-rose-50,
+[data-theme="dark"] .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.15) !important;
   color: #fca5a5 !important;
 }
